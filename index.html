@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manas879 — Roblox Scripter</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --green: #00ff88;
+    --green-dim: #00c96a;
+    --green-dark: #003d20;
+    --bg: #060a08;
+    --bg2: #0c1410;
+    --bg3: #111a14;
+    --surface: #131e16;
+    --surface2: #1a2a1e;
+    --border: rgba(0,255,136,0.12);
+    --border-bright: rgba(0,255,136,0.35);
+    --text: #e8f5ee;
+    --text-muted: #6b8f76;
+    --text-dim: #3d5c48;
+    --mono: 'Space Mono', monospace;
+    --display: 'Syne', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--display);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NOISE OVERLAY */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  section, nav, footer { position: relative; z-index: 1; }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 3rem;
+    background: rgba(6,10,8,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--green);
+    letter-spacing: 0.05em;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--green); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8rem 3rem 4rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .hero-tag {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--green);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hero-tag::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--green);
+  }
+
+  .hero-name {
+    font-family: var(--display);
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.25rem;
+  }
+
+  .hero-name span {
+    color: var(--green);
+  }
+
+  .hero-title {
+    font-family: var(--display);
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    font-weight: 400;
+    color: var(--text-muted);
+    margin-bottom: 2.5rem;
+    letter-spacing: -0.01em;
+  }
+
+  .hero-desc {
+    max-width: 580px;
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    line-height: 1.75;
+    margin-bottom: 3rem;
+    font-family: var(--mono);
+    font-size: 0.875rem;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-bottom: 3rem;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stat-num {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: var(--green);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 0.25rem;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--green);
+    color: #000;
+    padding: 0.875rem 2rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary:hover {
+    background: #fff;
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+    color: var(--green);
+    padding: 0.875rem 2rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid var(--border-bright);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(0,255,136,0.05);
+    border-color: var(--green);
+    transform: translateY(-2px);
+  }
+
+  /* SCROLL INDICATOR */
+  .scroll-line {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .scroll-line-bar {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, transparent, var(--green));
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  .scroll-line-text {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    writing-mode: vertical-rl;
+    text-transform: uppercase;
+  }
+
+  /* SECTIONS */
+  .section-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 6rem 3rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 4rem;
+  }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--green);
+    letter-spacing: 0.1em;
+    opacity: 0.6;
+  }
+
+  .section-title {
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* SKILLS */
+  #skills { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5px;
+    background: var(--border);
+  }
+
+  .skill-card {
+    background: var(--bg2);
+    padding: 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+
+  .skill-card:hover { background: var(--surface); }
+
+  .skill-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 0;
+    background: var(--green);
+    transition: height 0.4s ease;
+  }
+
+  .skill-card:hover::before { height: 100%; }
+
+  .skill-icon {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .skill-name {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.01em;
+  }
+
+  .skill-desc {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  /* EXPERTISE TAGS */
+  .tags-wrap {
+    margin-top: 3rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+
+  .tag:hover {
+    border-color: var(--border-bright);
+    color: var(--green);
+    background: rgba(0,255,136,0.04);
+  }
+
+  .tag.highlight {
+    border-color: var(--border-bright);
+    color: var(--green);
+    background: rgba(0,255,136,0.06);
+  }
+
+  /* SERVICES */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .service-card {
+    background: var(--bg);
+    padding: 2.5rem 2rem;
+    position: relative;
+    transition: background 0.3s;
+  }
+
+  .service-card:hover { background: var(--surface); }
+
+  .service-num {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--green);
+    opacity: 0.5;
+    margin-bottom: 1.25rem;
+    letter-spacing: 0.1em;
+  }
+
+  .service-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.01em;
+  }
+
+  .service-desc {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.75;
+  }
+
+  .service-features {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .service-feature {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .service-feature::before {
+    content: '>';
+    color: var(--green);
+    font-size: 0.65rem;
+  }
+
+  /* EXPERIENCE BAR */
+  .exp-section {
+    padding: 6rem 0;
+  }
+
+  .exp-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    max-width: 700px;
+  }
+
+  .exp-bar-item {}
+
+  .exp-bar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.5rem;
+  }
+
+  .exp-bar-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .exp-bar-years {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .exp-bar-track {
+    height: 3px;
+    background: var(--surface2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .exp-bar-fill {
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    background: var(--green);
+    animation: barFill 1.5s ease-out forwards;
+    width: 0;
+  }
+
+  @keyframes barFill {
+    to { width: var(--target); }
+  }
+
+  /* ABOUT SPLIT */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 768px) {
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+  }
+
+  .about-text p {
+    font-family: var(--mono);
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    line-height: 1.85;
+    margin-bottom: 1.25rem;
+  }
+
+  .about-text p strong {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .about-values {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .value-item {
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .value-item::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--green), transparent);
+  }
+
+  .value-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.05em;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    font-size: 0.7rem;
+  }
+
+  .value-desc {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* WHAT I OFFER BADGES */
+  .offer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .offer-badge {
+    padding: 1.25rem 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: border-color 0.2s;
+  }
+
+  .offer-badge:hover {
+    border-color: var(--border-bright);
+  }
+
+  .offer-badge-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--green);
+    flex-shrink: 0;
+  }
+
+  .offer-badge-text {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* CONTACT */
+  #contact { background: var(--bg2); border-top: 1px solid var(--border); }
+
+  .contact-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 768px) {
+    .contact-inner { grid-template-columns: 1fr; gap: 3rem; }
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    #hero, .section-wrap { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .hero-stats { gap: 2rem; flex-wrap: wrap; }
+    .about-grid { grid-template-columns: 1fr; }
+  }
+
+  .contact-headline {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    margin-bottom: 1.5rem;
+  }
+
+  .contact-headline span { color: var(--green); }
+
+  .contact-subtext {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-bottom: 2.5rem;
+  }
+
+  .contact-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .contact-method {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.2s;
+  }
+
+  .contact-method:hover {
+    border-color: var(--border-bright);
+    background: rgba(0,255,136,0.04);
+    transform: translateX(4px);
+  }
+
+  .contact-method-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--green-dark);
+    border: 1px solid var(--border-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .contact-method-info {}
+
+  .contact-method-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.15rem;
+  }
+
+  .contact-method-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .contact-arrow {
+    margin-left: auto;
+    color: var(--green);
+    opacity: 0;
+    transition: opacity 0.2s;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+
+  .contact-method:hover .contact-arrow { opacity: 1; }
+
+  /* RIGHT SIDE CONTACT PANEL */
+  .contact-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 2.5rem;
+  }
+
+  .panel-title {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 2rem;
+  }
+
+  .panel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .panel-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .panel-item-dot {
+    width: 5px;
+    height: 5px;
+    background: var(--green);
+    flex-shrink: 0;
+    margin-top: 0.3rem;
+  }
+
+  .panel-note {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 100%;
+  }
+
+  .footer-logo {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+
+  .footer-copy {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+  }
+
+  /* GLOW ORBS */
+  .glow-orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow-1 {
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(0,255,136,0.06) 0%, transparent 70%);
+    top: -100px;
+    right: -100px;
+  }
+
+  .glow-2 {
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(0,255,136,0.04) 0%, transparent 70%);
+    bottom: 0;
+    left: -100px;
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-bright), transparent);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* FADE IN ANIMATION */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeIn 0.8s ease forwards;
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in:nth-child(2) { animation-delay: 0.15s; }
+  .fade-in:nth-child(3) { animation-delay: 0.3s; }
+  .fade-in:nth-child(4) { animation-delay: 0.45s; }
+  .fade-in:nth-child(5) { animation-delay: 0.6s; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">// MANAS879.DEV</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section id="hero" style="position:relative;">
+  <div class="glow-orb glow-1"></div>
+  <div class="glow-orb glow-2"></div>
+
+  <div class="hero-tag fade-in">Available for hire</div>
+  <h1 class="hero-name fade-in">MANAS<span>879</span></h1>
+  <p class="hero-title fade-in">Roblox Scripter & Systems Developer</p>
+  <p class="hero-desc fade-in">
+    Building clean, optimized, and scalable systems for Roblox.<br>
+    From concept to completion — fast, reliable, and expandable.
+  </p>
+
+  <div class="hero-stats fade-in">
+    <div class="stat">
+      <span class="stat-num">5+</span>
+      <span class="stat-label">Years in Roblox</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">2+</span>
+      <span class="stat-label">Years in Python</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">∞</span>
+      <span class="stat-label">Scalable Systems</span>
+    </div>
+  </div>
+
+  <div class="hero-cta fade-in">
+    <a href="#contact" class="btn-primary">↗ Hire Me</a>
+    <a href="#services" class="btn-secondary">View Services</a>
+  </div>
+
+  <div class="scroll-line">
+    <div class="scroll-line-bar"></div>
+    <span class="scroll-line-text">Scroll</span>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-wrap">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2 class="section-title">About Me</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-text">
+        <p>
+          I'm <strong>Manas879</strong>, a 16-year-old Roblox scripter with <strong>5 years of hands-on experience</strong> in Lua development. I specialize in building clean, optimized, and scalable systems — from core gameplay mechanics to complex backend architecture.
+        </p>
+        <p>
+          Whether you come with a full reference or just a raw concept, I can bring it to life. I'm versatile across <strong>multiple game genres</strong> and experienced in handling projects end-to-end with zero hand-holding needed.
+        </p>
+        <p>
+          Beyond Roblox, I have <strong>2 years of Python programming</strong> experience — which sharpened my problem-solving instincts, taught me structured thinking, and deepened my understanding of system optimization.
+        </p>
+        <p>
+          I believe great scripts aren't just functional — they're <strong>expandable, readable, and built to last</strong>. Every system I ship is built with future growth in mind.
+        </p>
+      </div>
+
+      <div class="about-values">
+        <div class="value-item">
+          <div class="value-title">// Clean Code</div>
+          <div class="value-desc">Every script is readable, well-organized, and commented. No spaghetti. No shortcuts that will break in a month.</div>
+        </div>
+        <div class="value-item">
+          <div class="value-title">// Optimized Performance</div>
+          <div class="value-desc">I optimize from the start — not as an afterthought. Systems are built to handle scale without lag.</div>
+        </div>
+        <div class="value-item">
+          <div class="value-title">// Clear Communication</div>
+          <div class="value-desc">You'll always know what stage the project is in. Fast replies, clear updates, no guessing games.</div>
+        </div>
+        <div class="value-item">
+          <div class="value-title">// Built to Expand</div>
+          <div class="value-desc">I design systems with expandability in mind — so adding new features later is easy, not a nightmare.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-wrap">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2 class="section-title">Technical Skills</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-icon">⚙️</div>
+        <div class="skill-name">Gameplay Systems</div>
+        <div class="skill-desc">Core mechanics, combat systems, progression loops, physics-based interactions, and custom game modes built from scratch.</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🖥️</div>
+        <div class="skill-name">UI / UX Logic</div>
+        <div class="skill-desc">Dynamic interfaces, inventory systems, HUDs, menus, and animations using TweenService and custom UI frameworks.</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">💾</div>
+        <div class="skill-name">Data Management</div>
+        <div class="skill-desc">DataStore systems, player save/load, leaderboards, and persistent data with fallback and retry logic built in.</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🤖</div>
+        <div class="skill-name">NPC & AI</div>
+        <div class="skill-desc">Custom NPC behavior, pathfinding, state machines, boss AI, and enemy patrol/attack logic using Roblox's PathfindingService.</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🔗</div>
+        <div class="skill-name">Networking</div>
+        <div class="skill-desc">RemoteEvents/Functions, secure server-client communication, anti-exploit measures, and sanity checks.</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🐍</div>
+        <div class="skill-name">Python</div>
+        <div class="skill-desc">2 years of experience in structured Python programming — algorithms, logic optimization, and problem-solving fundamentals.</div>
+      </div>
+    </div>
+
+    <div class="tags-wrap">
+      <span class="tag highlight">Lua / Luau</span>
+      <span class="tag highlight">Python</span>
+      <span class="tag">OOP Patterns</span>
+      <span class="tag">ModuleScript Architecture</span>
+      <span class="tag">DataStore2</span>
+      <span class="tag">ProfileService</span>
+      <span class="tag">TweenService</span>
+      <span class="tag">PathfindingService</span>
+      <span class="tag">RemoteEvents</span>
+      <span class="tag">BindableEvents</span>
+      <span class="tag">RunService</span>
+      <span class="tag">Animation</span>
+      <span class="tag">Tool Systems</span>
+      <span class="tag">Round Systems</span>
+      <span class="tag">Trading Systems</span>
+      <span class="tag">Pet Systems</span>
+      <span class="tag">Obby Mechanics</span>
+      <span class="tag">RPG Systems</span>
+    </div>
+
+    <div class="exp-section">
+      <div class="exp-bars">
+        <div class="exp-bar-item">
+          <div class="exp-bar-header">
+            <span class="exp-bar-label">Lua / Luau (Roblox)</span>
+            <span class="exp-bar-years">5 years</span>
+          </div>
+          <div class="exp-bar-track">
+            <div class="exp-bar-fill" style="--target: 92%;"></div>
+          </div>
+        </div>
+        <div class="exp-bar-item">
+          <div class="exp-bar-header">
+            <span class="exp-bar-label">Systems Architecture</span>
+            <span class="exp-bar-years">4 years</span>
+          </div>
+          <div class="exp-bar-track">
+            <div class="exp-bar-fill" style="--target: 85%;"></div>
+          </div>
+        </div>
+        <div class="exp-bar-item">
+          <div class="exp-bar-header">
+            <span class="exp-bar-label">UI Development</span>
+            <span class="exp-bar-years">4 years</span>
+          </div>
+          <div class="exp-bar-track">
+            <div class="exp-bar-fill" style="--target: 82%;"></div>
+          </div>
+        </div>
+        <div class="exp-bar-item">
+          <div class="exp-bar-header">
+            <span class="exp-bar-label">Data Management</span>
+            <span class="exp-bar-years">3 years</span>
+          </div>
+          <div class="exp-bar-track">
+            <div class="exp-bar-fill" style="--target: 78%;"></div>
+          </div>
+        </div>
+        <div class="exp-bar-item">
+          <div class="exp-bar-header">
+            <span class="exp-bar-label">Python</span>
+            <span class="exp-bar-years">2 years</span>
+          </div>
+          <div class="exp-bar-track">
+            <div class="exp-bar-fill" style="--target: 60%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-wrap">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2 class="section-title">What I Build</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-num">01 —</div>
+        <div class="service-title">Core Gameplay Systems</div>
+        <div class="service-desc">Full gameplay loops designed from scratch or rebuilt from references. Any genre, any concept.</div>
+        <div class="service-features">
+          <div class="service-feature">Combat & weapon systems</div>
+          <div class="service-feature">Round and match systems</div>
+          <div class="service-feature">Movement mechanics</div>
+          <div class="service-feature">Custom physics interactions</div>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">02 —</div>
+        <div class="service-title">Data & Economy Systems</div>
+        <div class="service-desc">Robust player data pipelines with persistent saves, currency, inventory, and shop logic.</div>
+        <div class="service-features">
+          <div class="service-feature">DataStore with retry logic</div>
+          <div class="service-feature">Player inventory systems</div>
+          <div class="service-feature">In-game shop & currency</div>
+          <div class="service-feature">Leaderboards & stats</div>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">03 —</div>
+        <div class="service-title">UI & Interface Systems</div>
+        <div class="service-desc">Polished, responsive interfaces with smooth animations and clean logic — no visual glitches.</div>
+        <div class="service-features">
+          <div class="service-feature">Animated HUDs & menus</div>
+          <div class="service-feature">Inventory & equipment UI</div>
+          <div class="service-feature">Notifications & popups</div>
+          <div class="service-feature">In-game shop interfaces</div>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">04 —</div>
+        <div class="service-title">NPC & AI Scripting</div>
+        <div class="service-desc">Intelligent NPCs with custom behavior trees, boss patterns, and patrol/combat logic.</div>
+        <div class="service-features">
+          <div class="service-feature">Enemy AI & pathfinding</div>
+          <div class="service-feature">Boss fight mechanics</div>
+          <div class="service-feature">NPC dialogue & quests</div>
+          <div class="service-feature">State machine architecture</div>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">05 —</div>
+        <div class="service-title">Custom Feature Development</div>
+        <div class="service-desc">Unique mechanics that set your game apart. Pet systems, trading, abilities — built to spec.</div>
+        <div class="service-features">
+          <div class="service-feature">Pet systems</div>
+          <div class="service-feature">Trading mechanics</div>
+          <div class="service-feature">Ability / skill systems</div>
+          <div class="service-feature">Game passes & dev products</div>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">06 —</div>
+        <div class="service-title">Script Fixes & Optimization</div>
+        <div class="service-desc">Got existing code that's slow or broken? I'll audit, refactor, and optimize it for performance.</div>
+        <div class="service-features">
+          <div class="service-feature">Bug fixing & debugging</div>
+          <div class="service-feature">Performance optimization</div>
+          <div class="service-feature">Code refactoring</div>
+          <div class="service-feature">Anti-exploit hardening</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tags-wrap" style="margin-top: 3rem;">
+      <span style="font-family: var(--mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; margin-right: 0.5rem;">Genres:</span>
+      <span class="tag">RPG</span>
+      <span class="tag">Simulator</span>
+      <span class="tag">Tycoon</span>
+      <span class="tag">Obby</span>
+      <span class="tag">FPS / Combat</span>
+      <span class="tag">Horror</span>
+      <span class="tag">Tower Defense</span>
+      <span class="tag">Roleplay</span>
+      <span class="tag">Open World</span>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-wrap">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2 class="section-title">Get in Touch</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="contact-inner">
+      <div>
+        <h3 class="contact-headline">Ready to build<br><span>something great?</span></h3>
+        <p class="contact-subtext">
+          Got an idea, a reference, or a half-built project that needs finishing?<br>
+          Reach out — I respond fast and I'm ready to get started.
+        </p>
+
+        <div class="contact-methods">
+          <a href="https://discord.com/users/gkeisbig" class="contact-method" target="_blank" rel="noopener">
+            <div class="contact-method-icon">💬</div>
+            <div class="contact-method-info">
+              <div class="contact-method-label">Discord (Preferred)</div>
+              <div class="contact-method-value">gkeisbig</div>
+            </div>
+            <span class="contact-arrow">→</span>
+          </a>
+
+          <a href="mailto:manas879.rbx@gmail.com" class="contact-method">
+            <div class="contact-method-icon">✉️</div>
+            <div class="contact-method-info">
+              <div class="contact-method-label">Email</div>
+              <div class="contact-method-value">manas879.rbx@gmail.com</div>
+            </div>
+            <span class="contact-arrow">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="contact-panel">
+        <div class="panel-title">// What to include when reaching out</div>
+        <div class="panel-list">
+          <div class="panel-item">
+            <div class="panel-item-dot"></div>
+            <span>A brief description of your game and what you need scripted</span>
+          </div>
+          <div class="panel-item">
+            <div class="panel-item-dot"></div>
+            <span>Any references, inspirations, or examples of the feature</span>
+          </div>
+          <div class="panel-item">
+            <div class="panel-item-dot"></div>
+            <span>Your estimated timeline and deadline (if any)</span>
+          </div>
+          <div class="panel-item">
+            <div class="panel-item-dot"></div>
+            <span>Your budget range — upfront or commission-based</span>
+          </div>
+          <div class="panel-item">
+            <div class="panel-item-dot"></div>
+            <span>Access level needed (team member, temp collab, etc.)</span>
+          </div>
+        </div>
+        <div class="panel-note">
+          I take on projects of all sizes — small feature requests and large-scale systems both welcome. Serious inquiries only, please.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="footer-logo">// MANAS879 — ROBLOX SCRIPTER</span>
+  <span class="footer-copy">Available for freelance work &mdash; 2024</span>
+</footer>
+
+<script>
+  const bars = document.querySelectorAll('.exp-bar-fill');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.width = entry.target.style.getPropertyValue('--target');
+      }
+    });
+  }, { threshold: 0.3 });
+  bars.forEach(bar => {
+    bar.style.width = '0';
+    observer.observe(bar);
+  });
+
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+
+</body>
+</html>
